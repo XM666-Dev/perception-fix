@@ -7,6 +7,9 @@ architectury {
     fabric()
 }
 
+evaluationDependsOn(':octolib-common')
+evaluationDependsOn(':octolib-fabric')
+
 loom {
     accessWidenerPath = project(":common").file("src/main/resources/" + project.mod_id + ".accesswidener")
 }
@@ -33,7 +36,8 @@ dependencies {
 
     modImplementation "dev.architectury:architectury-fabric:$rootProject.architectury_api_version"
 
-    modImplementation "it.hurts.octostudios.octolib:octolib-fabric:$rootProject.octolib_version"
+    implementation files(project(':octolib-common').sourceSets.main.output)
+    implementation files(project(':octolib-fabric').sourceSets.main.output)
 
     common(project(path: ':common', configuration: 'namedElements')) { transitive false }
     shadowBundle project(path: ':common', configuration: 'transformProductionFabric')

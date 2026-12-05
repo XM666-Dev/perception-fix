@@ -7,6 +7,9 @@ architectury {
     neoForge()
 }
 
+evaluationDependsOn(':octolib-common')
+evaluationDependsOn(':octolib-neoforge')
+
 configurations {
     common {
         canBeResolved = true
@@ -34,7 +37,8 @@ dependencies {
 
     modImplementation "dev.architectury:architectury-neoforge:$rootProject.architectury_api_version"
 
-    implementation "it.hurts.octostudios.octolib:octolib-neoforge:$rootProject.octolib_version"
+    implementation files(project(':octolib-common').sourceSets.main.output)
+    implementation files(project(':octolib-neoforge').sourceSets.main.output)
 
     common(project(path: ':common', configuration: 'namedElements')) { transitive false }
     shadowBundle project(path: ':common', configuration: 'transformProductionNeoForge')

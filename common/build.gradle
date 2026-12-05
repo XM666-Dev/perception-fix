@@ -2,6 +2,10 @@ architectury {
     common rootProject.enabled_platforms.split(',')
 }
 
+evaluationDependsOn(':octolib-common')
+
+def octoLibCommonJar = project(':octolib-common').tasks.named('jar', Jar)
+
 loom {
     accessWidenerPath = file("src/main/resources/" + project.mod_id + ".accesswidener")
 }
@@ -11,5 +15,10 @@ dependencies {
 
     modImplementation "dev.architectury:architectury:$rootProject.architectury_api_version"
 
-    modImplementation "it.hurts.octostudios.octolib:octolib-common:$rootProject.octolib_version"
+    implementation files(project(':octolib-common').sourceSets.main.output)
+    architecturyTransformerClasspath files(octoLibCommonJar.flatMap { it.archiveFile })
+}
+
+tasks.matching { it.name.startsWith('transformProduction') }.configureEach {
+    dependsOn octoLibCommonJar
 }

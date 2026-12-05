@@ -12,3 +12,11 @@ rootProject.name = 'perception'
 include 'common'
 include 'fabric'
 include 'neoforge'
+
+include 'octolib-common'
+include 'octolib-fabric'
+include 'octolib-neoforge'
+
+project(':octolib-common').projectDir = file('libs/octo-lib/common')
+project(':octolib-fabric').projectDir = file('libs/octo-lib/fabric')
+project(':octolib-neoforge').projectDir = file('libs/octo-lib/neoforge')

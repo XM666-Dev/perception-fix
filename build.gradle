@@ -8,9 +8,20 @@ architectury {
     minecraft = project.minecraft_version
 }
 
+def octoLibProperties = new Properties()
+file('libs/octo-lib/gradle.properties').withInputStream {
+    octoLibProperties.load(it)
+}
+
 allprojects {
     group = rootProject.mod_group
     version = rootProject.mod_version + "+" + rootProject.minecraft_version
+
+    if (name.startsWith('octolib-')) {
+        octoLibProperties.each { key, value -> ext.set(key.toString(), value) }
+        group = octoLibProperties.mod_group
+        version = octoLibProperties.mod_version + "+" + rootProject.minecraft_version
+    }
 }
 
 subprojects {
@@ -19,17 +30,13 @@ subprojects {
     apply plugin: 'maven-publish'
 
     base {
-        archivesName = "$rootProject.mod_name" + "-" + "$project.name".toUpperCase()
+        archivesName = (project.name.startsWith('octolib-') ? 'OctoLib' : rootProject.mod_name) + "-" + "$project.name".toUpperCase()
     }
 
     repositories {
         mavenLocal()
         flatDir {
             dirs 'libs'
-        }
-        maven {
-            name = "OctoStudios"
-            url = uri("https://maven.octo-studios.com/releases")
         }
     }
 
@@ -49,6 +56,10 @@ subprojects {
         testAnnotationProcessor 'org.projectlombok:lombok:1.18.32'
 
         implementation 'org.jetbrains:annotations:20.1.0'
+
+        if (project.name.startsWith('octolib-')) {
+            implementation 'org.yaml:snakeyaml:2.2'
+        }
 
         if (file("libs").isDirectory()) {
             file("libs").eachFile { file ->
@@ -83,16 +94,6 @@ subprojects {
     }
 
     publishing {
-        repositories {
-            maven {
-                name = "octo"
-                url = "https://maven.octo-studios.com/releases"
-                credentials(PasswordCredentials)
-                authentication {
-                    basic(BasicAuthentication)
-                }
-            }
-        }
         publications {
             maven(MavenPublication) {
                 groupId = group
