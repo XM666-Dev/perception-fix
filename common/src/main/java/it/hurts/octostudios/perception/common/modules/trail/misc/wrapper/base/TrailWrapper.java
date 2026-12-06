@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.ChatFormatting;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 
 public class TrailWrapper<T extends Entity> extends EntityTrailProvider<T> {
@@ -78,9 +80,9 @@ public class TrailWrapper<T extends Entity> extends EntityTrailProvider<T> {
         if (!data.isUseWeaponItemColor())
             return color;
 
-        var weaponItem = entity.getWeaponItem();
+        var weaponItem = getWeaponItem();
 
-        if (weaponItem == null)
+        if (weaponItem.isEmpty())
             return color;
 
         var displayName = weaponItem.getDisplayName();
@@ -96,6 +98,24 @@ public class TrailWrapper<T extends Entity> extends EntityTrailProvider<T> {
             return color;
 
         return color & 0xFF000000 | displayNameColor & 0x00FFFFFF;
+    }
+
+    private ItemStack getWeaponItem() {
+        var weaponItem = entity.getWeaponItem();
+
+        if (weaponItem != null && !weaponItem.isEmpty())
+            return weaponItem;
+
+        // AbstractArrow.firedFromWeapon is not synchronized to the client. The owner is,
+        // so use the weapon still held by the shooter when the arrow data is unavailable.
+        if (entity instanceof Projectile projectile && projectile.getOwner() != null) {
+            var ownerWeaponItem = projectile.getOwner().getWeaponItem();
+
+            if (ownerWeaponItem != null)
+                return ownerWeaponItem;
+        }
+
+        return ItemStack.EMPTY;
     }
 
     private Integer getLeadingDisplayNameColor(String displayName) {
