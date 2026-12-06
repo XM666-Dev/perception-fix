@@ -4,6 +4,7 @@ import it.hurts.octostudios.octolib.module.particle.trail.EntityTrailProvider;
 import it.hurts.octostudios.perception.common.modules.trail.config.data.TrailConfigData;
 import lombok.Getter;
 import lombok.Setter;
+import net.minecraft.ChatFormatting;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
@@ -82,11 +83,54 @@ public class TrailWrapper<T extends Entity> extends EntityTrailProvider<T> {
         if (weaponItem == null)
             return color;
 
-        var displayNameColor = weaponItem.getDisplayName().getStyle().getColor();
+        var displayName = weaponItem.getDisplayName();
+
+        var displayNameColor = getLeadingDisplayNameColor(displayName.getString());
+
+        if (displayNameColor == null) {
+            var styleColor = displayName.getStyle().getColor();
+            displayNameColor = styleColor == null ? null : styleColor.getValue();
+        }
 
         if (displayNameColor == null)
             return color;
 
-        return color & 0xFF000000 | displayNameColor.getValue() & 0x00FFFFFF;
+        return color & 0xFF000000 | displayNameColor & 0x00FFFFFF;
+    }
+
+    private Integer getLeadingDisplayNameColor(String displayName) {
+        var index = displayName.startsWith("[") ? 1 : 0;
+
+        while (index + 1 < displayName.length() && displayName.charAt(index) == ChatFormatting.PREFIX_CODE) {
+            var code = Character.toLowerCase(displayName.charAt(index + 1));
+
+            if (code == 'x' && index + 13 < displayName.length()) {
+                var hexColor = new StringBuilder(6);
+
+                for (var hexIndex = 0; hexIndex < 6; hexIndex++) {
+                    var prefixIndex = index + 2 + hexIndex * 2;
+
+                    if (displayName.charAt(prefixIndex) != ChatFormatting.PREFIX_CODE)
+                        return null;
+
+                    hexColor.append(displayName.charAt(prefixIndex + 1));
+                }
+
+                try {
+                    return Integer.parseInt(hexColor.toString(), 16);
+                } catch (NumberFormatException ignored) {
+                    return null;
+                }
+            }
+
+            var formatting = ChatFormatting.getByCode(code);
+
+            if (formatting != null && formatting.isColor())
+                return formatting.getColor();
+
+            index += 2;
+        }
+
+        return null;
     }
 }
