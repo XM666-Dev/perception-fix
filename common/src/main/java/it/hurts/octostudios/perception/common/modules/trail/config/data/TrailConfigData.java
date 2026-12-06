@@ -28,4 +28,12 @@ public class TrailConfigData {
     private float backwardShift = 0F;
     @Prop(comment = "Position offset of the trail in the opposite direction from the object's movement")
     private float motionShift = 0.25F;
+    @Prop(comment = "Whether to use the color of the entity's weapon item display name for the trail")
+    private boolean useWeaponItemColor = false;
+
+    public TrailConfigData(float size, int maxPoints, float minSpeed, int updateFrequency, String fadeInColor,
+                           String fadeOutColor, Vector3f positionOffset, float backwardShift, float motionShift) {
+        this(size, maxPoints, minSpeed, updateFrequency, fadeInColor, fadeOutColor, positionOffset, backwardShift,
+                motionShift, false);
+    }
 }

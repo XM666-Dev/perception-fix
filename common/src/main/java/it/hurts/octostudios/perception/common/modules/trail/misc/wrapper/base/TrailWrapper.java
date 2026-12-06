@@ -63,11 +63,30 @@ public class TrailWrapper<T extends Entity> extends EntityTrailProvider<T> {
 
     @Override
     public int getTrailFadeInColor() {
-        return (int) Long.parseLong(data.getFadeInColor().replace("#", ""), 16);
+        return getTrailColor(data.getFadeInColor());
     }
 
     @Override
     public int getTrailFadeOutColor() {
-        return (int) Long.parseLong(data.getFadeOutColor().replace("#", ""), 16);
+        return getTrailColor(data.getFadeOutColor());
+    }
+
+    protected int getTrailColor(String configuredColor) {
+        var color = (int) Long.parseLong(configuredColor.replace("#", ""), 16);
+
+        if (!data.isUseWeaponItemColor())
+            return color;
+
+        var weaponItem = entity.getWeaponItem();
+
+        if (weaponItem == null)
+            return color;
+
+        var displayNameColor = weaponItem.getDisplayName().getStyle().getColor();
+
+        if (displayNameColor == null)
+            return color;
+
+        return color & 0xFF000000 | displayNameColor.getValue() & 0x00FFFFFF;
     }
 }

@@ -11,6 +11,9 @@ public class ArrowTrailWrapper extends TrailWrapper<Arrow> {
 
     @Override
     public int getTrailFadeInColor() {
-        return entity.getColor();
+        if (!getData().isUseWeaponItemColor())
+            return entity.getColor();
+
+        return super.getTrailFadeInColor();
     }
 }
